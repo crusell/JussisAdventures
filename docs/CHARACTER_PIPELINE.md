@@ -54,7 +54,7 @@ skeleton, long fur).
 
 | Tool | For | Cost and conditions |
 |---|---|---|
-| Blender 5.2 LTS | Steps 1–7; can be run by scripts | Free (GPL). **Needs the family's OK to install** |
+| Blender 5.2 LTS | Steps 1–7; can be run by scripts | Free (GPL). Installed 2026-12-26 (5.2.6); opens and exports `Jussi.blend` |
 | Meshy Pro | Draft model from several images; four-legged rig with walk and run | About 200 kr/month. Uploads the drawings. Terms allow training on uploads unless you opt out by e-mail. Its animation library may only be used on Meshy characters |
 | Tripo | The same | Pay per model through its developer site; only one four-legged clip (walk) documented |
 | Hyper3D Rodin | Draft model, cleaner surfaces | From $24–30/month; rigging not documented |
@@ -62,7 +62,7 @@ skeleton, long fur).
 | TRELLIS / TRELLIS.2 | Draft model on own computer | Open (MIT) but needs a large NVIDIA card; not documented for Mac |
 | A 3D artist | The best chance of the drawings' quality | Ask for quotes: rigged GLB, .blend source, full rights |
 
-Nothing has been bought, installed or uploaded.
+Nothing has been bought or uploaded.
 
 ## Honest limits
 
@@ -81,7 +81,8 @@ Works: size (0.59 m at the shoulder, like the stand-in), direction, paws on the
 ground, markings, camera clearance. For v2, most useful first:
 
 1. Head: jowls read as two balls, and the mask ends in a hard, jagged edge.
-2. One continuous surface at shoulders, hips and paws; thicker forelegs.
+2. One continuous surface at shoulders, hips and paws (it is 14 separate parts
+   now); thicker forelegs.
 3. Deeper red-brown coat with a darker back; now it looks orange in evening sun.
 
 Until it has a skeleton it glides, and does not lean on slopes.
