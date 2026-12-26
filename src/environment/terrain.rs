@@ -12,6 +12,9 @@ use bevy::prelude::*;
 /// Distance from the middle of the garden to the edge of the visible world.
 pub const WORLD_RADIUS: f32 = 1100.0;
 
+/// Height of the lake. Just low enough to be seen over the fence.
+pub const WATER_LEVEL: f32 = -0.35;
+
 #[derive(Clone)]
 pub struct Terrain {
     seed: Vec2,
@@ -22,6 +25,7 @@ pub struct Terrain {
     sand: Vec<Rectangle2>,
     soil: Vec<Rectangle2>,
     houses: Vec<Rectangle2>,
+    lake: Rectangle2,
 }
 
 /// What covers the ground at one point. Each weight is 0..1.
@@ -92,6 +96,7 @@ impl Terrain {
             sand: zones(PropKind::Sandpit, (1.75, 1.75)),
             soil: zones(PropKind::VegBeds, (2.4, 1.95)),
             houses,
+            lake: def.lake,
         }
     }
 
@@ -100,11 +105,32 @@ impl Terrain {
         rect_distance(&((0.0, 0.0), self.half.into()), p)
     }
 
+    /// Below 1 in the lake, growing with the distance from it.
+    pub fn from_lake(&self, p: Vec2) -> f32 {
+        let q = (p - Vec2::from(self.lake.0)) / Vec2::from(self.lake.1);
+        // Bays and headlands.
+        q.length() + (fbm2(p * 0.022 + self.seed, 3) - 0.5) * 0.5
+    }
+
+    /// Distance from the line of sight between the garden and the lake.
+    pub fn from_glade(&self, p: Vec2) -> f32 {
+        let start = Vec2::new(5.0, -self.half.y);
+        segment_distance(p, start, Vec2::from(self.lake.0))
+    }
+
     pub fn height(&self, p: Vec2) -> f32 {
         let out = self.outside(p);
         let gentle = (fbm2((p + self.seed) * 0.11, 3) - 0.5) * 0.9;
         let hills = (fbm2((p - self.seed) * 0.018, 4) - 0.32) * 26.0;
         let mut h = gentle + hills * smoothstep(6.0, 110.0, out);
+        let open = smoothstep(4.0, 16.0, out);
+        // Low, even ground towards the lake, and a basin for the water.
+        let glade = 1.0 - smoothstep(10.0, 42.0, self.from_glade(p));
+        h = h.lerp(WATER_LEVEL + 0.12, glade * open);
+        let basin = 1.0 - smoothstep(0.92, 1.12, self.from_lake(p));
+        let shore = 1.0 - smoothstep(1.0, 1.5, self.from_lake(p));
+        h = h.lerp(WATER_LEVEL + 0.3, shore * open * 0.9);
+        h = h.lerp(WATER_LEVEL - 2.0, basin * open);
         for f in &self.flat {
             h *= smoothstep(0.0, 3.0, rect_distance(f, p));
         }

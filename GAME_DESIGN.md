@@ -12,7 +12,7 @@ Full set of animations to come: idle, breathing, look around, walk, trot, run,
 sprint, start, stop, turn, jump, land, sit, lie, sleep, sniff air and ground,
 dig, bark, growl, pick up, carry and drop a ball, shake off water, swim, play,
 tail wag, play bow, celebration, zoomies, reactions to Selma and to HIM.
-*Now: a temporary Boxer who idles, walks, trots, gallops, jumps, sits, blinks,
+*Now: a stand-in after the family's drawings, who idles, walks, trots, gallops, jumps, sits, blinks,
 pants, wags and looks at nearby balls.*
 
 **Selma** – a real female Boxer: Jussi's girlfriend, best friend and adventure
@@ -21,6 +21,10 @@ mischievous. Clearly different from Jussi. She follows, helps find balls, shows
 secret paths, distracts animals, races, leads him and has her own missions. When
 Jussi sees her: excited body language, wagging tail, ears up, a bounce, a few
 small tasteful hearts and a warm musical cue. Perhaps playable in local co-op.
+
+**Mjauritz** – the family's long-haired tabby cat: curious, wide-eyed, silent and
+always somewhere he should not be, such as a kitchen shelf among the china with
+one paw on a tennis ball. Not in the game yet.
 
 **The White Menace** – a large, beautiful, fluffy, smug white Samoyed. The
 recurring humorous rival: annoying, competitive, clever, always there at the

@@ -27,4 +27,11 @@
         sprint_fov_boost: 7.0,
         auto_center: true,
     ),
+    characters: (
+        // Standing shoulder height compared with Jussi (1.00). Ears, fur and
+        // tail do not count. First estimates by the family's art director.
+        selma_shoulder: 0.93,
+        mjauritz_shoulder: 0.43,
+        jussi_wears_harness: true,
+    ),
 )

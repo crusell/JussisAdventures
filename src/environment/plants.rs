@@ -27,6 +27,7 @@ pub fn trunk_radius(kind: TreeKind) -> f32 {
         TreeKind::Apple => 0.17,
         TreeKind::Birch => 0.13,
         TreeKind::Pine => 0.17,
+        TreeKind::Oak => 0.26,
     }
 }
 
@@ -150,6 +151,50 @@ pub fn tree(kind: TreeKind, detail: Detail, seed: u64) -> Plant {
                     rgb(62, 92, 30),
                     rgb(172, 192, 80),
                     0.085,
+                );
+            }
+        }
+        TreeKind::Oak => {
+            let bark = |t: f32, f: f32| {
+                rgb(98, 84, 70) * (0.6 + 0.7 * fbm(Vec3::new(f * 14.0, t * 9.0, 5.0), 3))
+            };
+            let fork = Vec3::new(0.1, 2.4, 0.0);
+            wood.tube(
+                &[
+                    (Vec3::Y * -0.2, 0.42),
+                    (Vec3::Y * 0.25, 0.28),
+                    (Vec3::new(0.05, 1.3, 0.03), 0.23),
+                    (fork, 0.24),
+                ],
+                sides,
+                bark,
+            );
+            let boughs = 11;
+            for k in 0..boughs {
+                let a = k as f32 * 2.4 + rng.range(-0.3, 0.3);
+                let t = k as f32 / (boughs - 1) as f32;
+                // A round crown: widest a third of the way up.
+                let y = 2.7 + t * 4.3;
+                let reach = 2.3 * (1.0 - ((t - 0.3) / 0.85).powi(2)).max(0.05).sqrt();
+                let tip = Vec3::new(a.cos() * reach, y, a.sin() * reach);
+                wood.tube(
+                    &[
+                        (fork, 0.13),
+                        (fork.lerp(tip, 0.5) + Vec3::Y * 0.2, 0.08),
+                        (tip, 0.025),
+                    ],
+                    sides / 2,
+                    bark,
+                );
+                leaves.leaf_cloud(
+                    &mut rng,
+                    tip,
+                    Vec3::new(1.55, 1.15, 1.55),
+                    if far { 130 } else { 1500 },
+                    if far { (0.50, 0.34) } else { (0.17, 0.11) },
+                    rgb(34, 58, 22),
+                    rgb(128, 160, 58),
+                    0.05,
                 );
             }
         }
@@ -300,6 +345,7 @@ pub enum Flower {
     Poppy,
     Lupin,
     Tulip,
+    Clover,
 }
 
 /// Adds one flower standing at `at`.
@@ -310,6 +356,7 @@ pub fn flower(m: &mut MeshBuilder, rng: &mut Rng, kind: Flower, at: Vec3, scale:
         Flower::Bluebell => (0.24, 6, 0.028, rgb(98, 118, 214)),
         Flower::Poppy => (0.36, 6, 0.050, rgb(222, 50, 34)),
         Flower::Lupin => (0.62, 0, 0.0, rgb(134, 92, 190)),
+        Flower::Clover => (0.15, 0, 0.0, rgb(206, 120, 164)),
         Flower::Tulip => (0.34, 6, 0.046, rgb(236, 92, 74)),
     };
     let tall = tall * scale * rng.range(0.8, 1.2);
@@ -352,6 +399,26 @@ pub fn flower(m: &mut MeshBuilder, rng: &mut Rng, kind: Flower, at: Vec3, scale:
             green,
             bend * 0.4,
         );
+    }
+    if kind == Flower::Clover {
+        // A round head of many small florets.
+        for _ in 0..26 {
+            let mut d = rng.direction();
+            d.y = d.y.abs() * 1.2 - 0.25;
+            let d = d.normalize();
+            let c = color.lerp(rgb(244, 222, 232), (1.0 - d.y) * 0.4);
+            m.leaf(
+                head,
+                d,
+                d.any_orthonormal_vector(),
+                0.017 * scale,
+                0.008 * scale,
+                d,
+                c,
+                bend,
+            );
+        }
+        return;
     }
     if kind == Flower::Lupin {
         for k in 0..46 {

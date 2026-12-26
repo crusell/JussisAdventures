@@ -3,9 +3,9 @@
 A father-and-son 3D game about Jussi, a Boxer who is completely obsessed with
 tennis balls. Built in Rust with Bevy.
 
-**Version 0.1 – First Playable Garden.** One garden, ten tennis balls.
+**Version 0.1.1 – First Playable Garden.** One garden, ten tennis balls.
 
-![Jussi in his garden](docs/art/v0.1-gameplay.jpg)
+![Jussi in his garden](docs/art/v0.1.1-gameplay.jpg)
 
 ## Play
 
@@ -28,7 +28,8 @@ minutes because everything is compiled; after that it takes seconds.
 | Sit | C | B / Circle |
 | Pause | Escape | Start |
 
-Run into a tennis ball to collect it. Developer keys: F3 information,
+Run into a tennis ball to collect it. To try the family's own 3D model of Jussi
+(not animated yet), add `--jussi-model prototype` when you start the game. Developer keys: F3 information,
 F4 free camera, F12 photo.
 
 ## Develop

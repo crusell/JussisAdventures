@@ -8,6 +8,15 @@ use std::path::PathBuf;
 pub struct Tuning {
     pub movement: MovementTuning,
     pub camera: CameraTuning,
+    pub characters: CharacterTuning,
+}
+
+#[derive(Deserialize, Clone, Debug)]
+pub struct CharacterTuning {
+    /// Standing shoulder heights relative to Jussi, without ears, fur and tail.
+    pub selma_shoulder: f32,
+    pub mjauritz_shoulder: f32,
+    pub jussi_wears_harness: bool,
 }
 
 #[derive(Deserialize, Clone, Debug)]
@@ -51,6 +60,9 @@ pub struct WorldDef {
     pub flat: Vec<Rectangle2>,
     pub paths: Vec<PathDef>,
     pub beds: Vec<Rectangle2>,
+    pub drifts: Vec<DriftDef>,
+    /// Water outside the garden: centre, half size.
+    pub lake: Rectangle2,
     pub props: Vec<PropDef>,
     pub trees: Vec<TreeDef>,
     pub bushes: Vec<BushDef>,
@@ -72,7 +84,14 @@ pub struct PathDef {
     pub width: f32,
 }
 
-#[derive(Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+/// A patch of wild flowers growing in the lawn.
+#[derive(Deserialize, Clone, Debug)]
+pub struct DriftDef {
+    pub at: (f32, f32),
+    pub radius: f32,
+}
+
+#[derive(Deserialize, Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum PropKind {
     House,
     Shed,
@@ -104,6 +123,8 @@ pub enum TreeKind {
     Apple,
     Birch,
     Pine,
+    /// Any big, round broadleaf tree.
+    Oak,
 }
 
 #[derive(Deserialize, Clone, Debug)]

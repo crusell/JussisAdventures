@@ -473,6 +473,49 @@ fn house(p: &mut Prop, rng: &mut Rng) {
     rail(v(-tx + 0.06, top, z), v(-1.9, top, z));
     rail(v(2.6, top, z), v(tx - 0.06, top, z));
 
+    // Steps down to the lawn, between two pots of geraniums.
+    for i in 0..2 {
+        p.solid.block(
+            v(0.35, 0.05 - 0.09 * i as f32, z1 + 0.14 + 0.24 * i as f32),
+            v(3.6, 0.2, 0.3),
+            k.wood * 0.95,
+        );
+    }
+    for x in [-1.70, 2.40, -4.2, 4.2] {
+        let at = v(x, top, z1 - 0.32);
+        p.solid.lathe(
+            at,
+            &[
+                (0.10, 0.0),
+                (0.16, 0.22),
+                (0.18, 0.22),
+                (0.18, 0.27),
+                (0.14, 0.26),
+                (0.0, 0.25),
+            ],
+            20,
+            rgb(178, 98, 66),
+        );
+        geranium(&mut p.leaves, rng, at + Vec3::Y * 0.36, 0.23);
+    }
+    // White roses climbing the porch.
+    for s in [-1.0f32, 1.0] {
+        for i in 0..7 {
+            let t = i as f32 / 6.0;
+            let at = v(
+                0.55 + s * (0.98 + 0.06 * (t * 9.0).sin()),
+                0.5 + 2.1 * t,
+                hz + 1.16,
+            );
+            climbing_rose(&mut p.leaves, rng, at, 0.17 + 0.09 * t);
+        }
+        for i in 0..4 {
+            let t = (i as f32 + 0.5) / 4.0;
+            let at = v(0.55 + s * 1.25 * (1.0 - t), 2.62 + 0.52 * t, hz + 1.28);
+            climbing_rose(&mut p.leaves, rng, at, 0.22);
+        }
+    }
+
     // Window boxes full of flowers.
     for x in [-4.2, -2.1, 3.0] {
         let c = v(x, 1.22, hz + 0.2);
@@ -503,6 +546,60 @@ fn house(p: &mut Prop, rng: &mut Rng) {
             false,
         );
     }
+}
+
+fn blossoms(m: &mut MeshBuilder, rng: &mut Rng, at: Vec3, r: f32, count: u32, size: f32, c: Vec3) {
+    for _ in 0..count {
+        let mut d = rng.direction();
+        d.y = d.y * 0.7 + 0.35;
+        d.z = d.z.abs() * 0.8 + 0.1;
+        let d = d.normalize();
+        let center = at + d * r;
+        let side = d.any_orthonormal_vector();
+        let c = c * rng.range(0.85, 1.05);
+        for k in 0..6 {
+            let a = k as f32 / 6.0 * std::f32::consts::TAU;
+            let out = side * a.cos() + d.cross(side) * a.sin();
+            m.leaf(
+                center,
+                (out + d * 0.5).normalize(),
+                d.cross(out),
+                size,
+                size * 0.9,
+                d,
+                c,
+                0.01,
+            );
+        }
+    }
+}
+
+fn geranium(m: &mut MeshBuilder, rng: &mut Rng, at: Vec3, r: f32) {
+    m.leaf_cloud(
+        rng,
+        at,
+        Vec3::splat(r),
+        260,
+        (0.07, 0.065),
+        rgb(40, 72, 30),
+        rgb(110, 150, 66),
+        0.01,
+    );
+    blossoms(m, rng, at, r * 1.02, 46, 0.026, rgb(226, 78, 116));
+}
+
+fn climbing_rose(m: &mut MeshBuilder, rng: &mut Rng, at: Vec3, r: f32) {
+    m.leaf_cloud(
+        rng,
+        at,
+        Vec3::splat(r),
+        230,
+        (0.06, 0.036),
+        rgb(34, 62, 28),
+        rgb(104, 140, 62),
+        0.01,
+    );
+    blossoms(m, rng, at, r * 1.02, 13, 0.030, rgb(250, 244, 232));
 }
 
 fn shed(p: &mut Prop, rng: &mut Rng) {

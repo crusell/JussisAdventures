@@ -9,7 +9,7 @@
 
     // Ten tennis balls. `hint` is a note to us, not shown in the game.
     balls: [
-        (at: (-0.8, 1.2),    hint: "The welcome ball, straight ahead"),
+        (at: (-2.2, 0.7),    hint: "The welcome ball, on the path just ahead"),
         (at: (-7.6, -5.0),   hint: "Up on the wooden terrace"),
         (at: (-5.2, -14.9),  hint: "In the narrow passage behind the house"),
         (at: (11.0, 3.4),    hint: "In the sandpit"),
@@ -41,6 +41,22 @@
         ((18.1, -2.5), (0.6, 4.2)),
     ],
 
+    // Lupins, daisies and clover growing wild in the lawn.
+    drifts: [
+        (at: (3.3, 2.7),    radius: 0.9),
+        (at: (-4.7, 1.9),   radius: 1.1),
+        (at: (3.9, -0.9),   radius: 0.8),
+        (at: (-5.0, 5.9),   radius: 1.2),
+        (at: (8.6, 6.4),    radius: 1.2),
+        (at: (1.0, 9.0),    radius: 0.8),
+        (at: (-13.4, -5.6), radius: 1.1),
+        (at: (6.8, -11.6),  radius: 1.0),
+        (at: (15.6, -1.0),  radius: 1.1),
+        (at: (-9.6, 7.4),   radius: 1.0),
+    ],
+    // The lake beyond the fence: centre, half size.
+    lake: ((52.0, -165.0), (80.0, 108.0)),
+
     props: [
         (kind: House,       at: (-5.0, -10.5)),
         (kind: Shed,        at: (14.4, -12.0), yaw: 0.0),
@@ -70,7 +86,7 @@
         (kind: Birch, at: (13.9, 13.6),  size: 0.9,  yaw: 150.0),
         (kind: Birch, at: (17.4, 13.8),  size: 1.2,  yaw: 250.0),
         (kind: Birch, at: (-16.4, -11.6), size: 1.2, yaw: 30.0),
-        (kind: Pine,  at: (9.0, -14.6),  size: 0.9,  yaw: 10.0),
+        (kind: Oak,   at: (-16.2, -14.0), size: 0.8,  yaw: 10.0),
         (kind: Birch, at: (-11.2, 13.4), size: 1.05, yaw: 300.0),
     ],
 

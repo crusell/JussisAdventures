@@ -1,6 +1,6 @@
 [package]
 name = "jussis-adventures"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.97"
 description = "Jussi's Adventures - The Quest for the Golden Tennis Ball"

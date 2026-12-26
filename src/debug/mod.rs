@@ -21,6 +21,8 @@ pub struct Options {
     pub seed: Option<u64>,
     pub hour: f32,
     pub graphics: String,
+    /// Show the family's unanimated 3D model instead of the animated Jussi.
+    pub prototype: bool,
     pub screenshot: Option<String>,
     pub out: PathBuf,
     pub autoplay: bool,
@@ -34,8 +36,9 @@ impl Default for Options {
         Self {
             world: "garden".into(),
             seed: None,
-            hour: 16.5,
+            hour: 17.5,
             graphics: "high".into(),
+            prototype: false,
             screenshot: None,
             out: "screenshots".into(),
             autoplay: false,
@@ -51,7 +54,8 @@ Jussi's Adventures
 
   --world NAME         World to load (garden)
   --graphics PRESET    low, medium, high or ultra (high)
-  --time-of-day HH:MM  Position of the sun, 05:00 to 21:00 (16:30)
+  --time-of-day HH:MM  Position of the sun, 05:00 to 21:00 (17:30)
+  --jussi-model NAME   animated, or the family's 3D prototype (animated)
   --seed NUMBER        Change the random details of the world
 
 For developers:
@@ -87,6 +91,13 @@ impl Options {
                     o.graphics = value()?;
                     if GraphicsSettings::preset(&o.graphics).is_none() {
                         return Err("--graphics must be low, medium, high or ultra".into());
+                    }
+                }
+                "--jussi-model" => {
+                    o.prototype = match value()?.as_str() {
+                        "animated" => false,
+                        "prototype" => true,
+                        _ => return Err("--jussi-model must be animated or prototype".into()),
                     }
                 }
                 "--screenshot" => {
@@ -178,12 +189,18 @@ mod tests {
         );
         assert!(o.automated());
         assert!(!parse("").unwrap().automated());
+        assert!(
+            !parse("").unwrap().prototype,
+            "the animated Jussi is the default"
+        );
+        assert!(parse("--jussi-model prototype").unwrap().prototype);
     }
 
     #[test]
     fn mistakes_are_explained() {
         assert!(parse("--graphics shiny").is_err());
         assert!(parse("--time-of-day 03:00").is_err());
+        assert!(parse("--jussi-model cat").is_err());
         assert!(parse("--seed").is_err());
         assert!(parse("--screenshot nowhere").is_err());
     }

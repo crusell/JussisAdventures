@@ -31,11 +31,13 @@ overwrite somebody else's unfinished work.
    is `WhiteMenace`. In the game: *The White Menace, The Fluffy One, That Dog,
    You Know Who, He Who Must Not Be Named, HIM.* If you learn the name, do not
    write it down.
-2. **Do not invent how the real dogs look.** No permanent facial markings, coat
-   colours, collars or ear shapes for Jussi or Selma until reference photos are
-   supplied. The present Boxer is a temporary stand-in.
-3. **Family photographs and recordings are private.** Keep them in
-   `art/references/` (ignored by git). Never commit or upload them.
+2. **Do not invent how the real animals look.** Jussi, Selma and the cat
+   Mjauritz follow the family's approved drawings, summarised in
+   `ART_DIRECTION.md`. There is no reference for the White Menace yet. The
+   present bodies are stand-ins. Selma and Mjauritz stay out of the game until
+   their milestones; show them only in the `lineup` views.
+3. **Family photographs, drawings and recordings are private.** Keep them in
+   `art/references/` (ignored by git). Never commit, ship or upload them.
 4. **No cruelty, injury or violent combat.** The rival is never evil or harmed.
 5. **Ask before** pushing, publishing, buying, subscribing, adding paid
    dependencies, or making system-level changes.

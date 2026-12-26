@@ -164,8 +164,8 @@ pub fn animate(
         let p = Bone::Pelvis as usize;
         shift[p] = Vec3::new(
             0.0,
-            bounce_trot + bounce_run - m.crouch - 0.255 * ease,
-            0.06 * ease,
+            bounce_trot + bounce_run - m.crouch - 0.300 * ease,
+            -0.09 * ease,
         );
         let air_pitch = (body.velocity.y * 0.055).clamp(-0.32, 0.32) * m.air;
         let gallop_pitch = (cycle + 2.2).sin() * 0.085 * g;
@@ -242,15 +242,19 @@ pub fn animate(
         m.wag += (joy - m.wag) * damp(4.0, dt);
         m.wag_phase += dt * (8.0 + 14.0 * m.wag);
         let wag = m.wag_phase.sin() * 0.52 * m.wag;
-        m.tail +=
-            ((-0.35 * g + 0.25 * excited + 0.2 * m.air - 0.5 * ease) - m.tail) * damp(6.0, dt);
+        m.tail += ((0.30 * g - 0.12 * excited + 0.25 * m.air) - m.tail) * damp(6.0, dt);
         for (k, b) in [Bone::Tail1, Bone::Tail2, Bone::Tail3]
             .into_iter()
             .enumerate()
         {
             let late = (m.wag_phase - 0.7 * k as f32).sin() * 0.3 * m.wag;
-            local[b as usize] = Quat::from_rotation_y(if k == 0 { wag } else { late })
-                * Quat::from_rotation_x(m.tail * 0.6);
+            let side = if k == 0 { wag } else { late };
+            // The curl straightens at speed, and lies on the ground when he sits.
+            let along_ground = [0.55, 0.62, 0.75][k] * ease;
+            let stream = [0.35, 0.40, 0.45][k] * g;
+            local[b as usize] = Quat::from_rotation_z(side * 0.75 * (1.0 - ease))
+                * Quat::from_rotation_y(side * 0.55)
+                * Quat::from_rotation_x(m.tail * 0.6 + along_ground + stream);
         }
         // Happy dogs wag from the hips.
         local[p] *=
@@ -302,7 +306,7 @@ pub fn animate(
             paw.x *= 1.0 - 0.32 * g;
             // Sitting: hind paws slide forward beside the belly.
             if !l.front {
-                paw += Vec3::new(l.top.x.signum() * 0.035, 0.0, -0.10) * ease;
+                paw += Vec3::new(l.top.x.signum() * 0.045, 0.0, -0.29) * ease;
             }
             // Meet the real ground under this paw.
             let g_here = ground(Vec2::new(-paw.z, paw.x)) - feet.y;
@@ -364,7 +368,8 @@ pub fn animate(
         if m.blink < -0.13 {
             m.blink = 1.6 + 3.2 * ((now * 7.7).sin() * 0.5 + 0.5);
         }
-        let sleepy = 0.12 * ease;
+        // The upper lid always rests a little on the eye.
+        let sleepy = 0.30 + 0.12 * ease;
         let closed = if m.blink < 0.0 { 1.0 } else { sleepy };
         for (entity, lid) in &lids {
             if let Ok(mut t) = parts.get_mut(entity) {

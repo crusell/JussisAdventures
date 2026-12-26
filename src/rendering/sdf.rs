@@ -27,10 +27,23 @@ pub fn surface_nets(min: Vec3, max: Vec3, cell: f32, sdf: impl Fn(Vec3) -> f32) 
     let index = |x: u32, y: u32, z: u32| (x + n.x * (y + n.y * z)) as usize;
     let at = |x: u32, y: u32, z: u32| min + Vec3::new(x as f32, y as f32, z as f32) * cell;
     let mut field = vec![0.0f32; (n.x * n.y * n.z) as usize];
-    for z in 0..n.z {
-        for y in 0..n.y {
-            for x in 0..n.x {
-                field[index(x, y, z)] = sdf(at(x, y, z));
+    // Work in blocks: where the middle of a block is far from the surface, the
+    // whole block is, and one sample is enough.
+    const BLOCK: u32 = 4;
+    let reach = cell * BLOCK as f32 * 0.87 * 1.25 + 0.004;
+    for bz in (0..n.z).step_by(BLOCK as usize) {
+        for by in (0..n.y).step_by(BLOCK as usize) {
+            for bx in (0..n.x).step_by(BLOCK as usize) {
+                let middle = at(bx, by, bz) + Vec3::splat(cell * (BLOCK - 1) as f32 * 0.5);
+                let d = sdf(middle);
+                for z in bz..(bz + BLOCK).min(n.z) {
+                    for y in by..(by + BLOCK).min(n.y) {
+                        for x in bx..(bx + BLOCK).min(n.x) {
+                            field[index(x, y, z)] =
+                                if d.abs() > reach { d } else { sdf(at(x, y, z)) };
+                        }
+                    }
+                }
             }
         }
     }

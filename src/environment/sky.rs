@@ -64,7 +64,7 @@ pub fn spawn_sky(
         Name::new("Sun"),
         DirectionalLight {
             illuminance: lux::RAW_SUNLIGHT,
-            color: Color::srgb(1.0, 0.93, 0.80),
+            color: Color::srgb(1.0, 0.87, 0.67),
             shadow_maps_enabled: true,
             ..default()
         },
@@ -97,20 +97,21 @@ pub fn camera_look(graphics: &GraphicsSettings) -> impl Bundle {
         AtmosphereSettings::default(),
         AtmosphereEnvironmentMapLight {
             // Brighter than nature: friendly shadows, no black holes.
-            intensity: 1.7,
+            intensity: 1.45,
             ..default()
         },
-        Exposure { ev100: 13.3 },
+        Exposure { ev100: 12.75 },
         Tonemapping::AcesFitted,
         Bloom {
             intensity: 0.06,
             ..Bloom::NATURAL
         },
         DistanceFog {
-            color: Color::srgba(0.62, 0.76, 0.90, 0.85),
-            directional_light_color: Color::NONE,
+            color: Color::srgba(0.74, 0.78, 0.84, 0.80),
+            // The haze glows around the low sun.
+            directional_light_color: Color::srgba(1.0, 0.80, 0.52, 0.55),
+            directional_light_exponent: 9.0,
             falloff: FogFalloff::ExponentialSquared { density: 0.0052 },
-            ..default()
         },
         graphics.msaa,
     )

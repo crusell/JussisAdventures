@@ -3,6 +3,7 @@
 use super::{Offscreen, Options};
 use crate::{
     camera::OrbitCamera,
+    characters::{animation::Motion, boxer::Studio, lineup},
     collectibles::ball_position,
     core::config::{Tuning, WorldDef},
     physics::CollisionWorld,
@@ -29,6 +30,8 @@ enum Shot {
     Game(f32),
     /// Close to ball number n.
     Ball(usize),
+    /// The three animals on a stage, from this height and distance.
+    Lineup(f32, f32),
 }
 
 struct View {
@@ -69,6 +72,10 @@ const VIEWS: &[View] = &[
         Shot::Jussi(v(0.62, 0.80, -1.12), v(0.0, 0.62, -0.28)),
     ),
     view(
+        "jussi_front",
+        Shot::Jussi(v(0.0, 0.62, -2.0), v(0.0, 0.42, 0.0)),
+    ),
+    view(
         "jussi_side",
         Shot::Jussi(v(1.75, 0.55, -0.05), v(0.0, 0.42, -0.05)),
     ),
@@ -104,6 +111,7 @@ const VIEWS: &[View] = &[
             Shot::Jussi(v(1.25, 0.6, -1.0), v(0.0, 0.40, 0.0)),
         )
     },
+    view("lake", Shot::World(v(7.0, 1.5, -5.0), v(22.0, 1.0, -60.0))),
     view("grass", Shot::World(v(-0.2, 0.22, 3.4), v(-1.4, 0.16, 0.0))),
     view("ball", Shot::Ball(0)),
     view("shed", Shot::World(v(8.2, 1.5, -5.6), v(13.4, 0.9, -12.0))),
@@ -123,12 +131,32 @@ const VIEWS: &[View] = &[
     ),
 ];
 
+/// The three animals together. Not part of `all`, because the stage and the
+/// extra animals must not appear in pictures of the game.
+const LINEUP: &[View] = &[
+    View {
+        // The player waits out of sight.
+        jussi: Some((14.0, 6.0, 0.0)),
+        ..view("lineup", Shot::Lineup(0.42, 5.2))
+    },
+    View {
+        // The player waits out of sight.
+        jussi: Some((14.0, 6.0, 0.0)),
+        ..view("lineup_side", Shot::Lineup(0.42, 7.6))
+    },
+];
+
 pub fn exists(name: &str) -> bool {
-    name == "all" || VIEWS.iter().any(|v| v.name == name)
+    name == "all" || VIEWS.iter().chain(LINEUP).any(|v| v.name == name)
 }
 
 pub fn names() -> String {
-    VIEWS.iter().map(|v| v.name).collect::<Vec<_>>().join(", ")
+    VIEWS
+        .iter()
+        .chain(LINEUP)
+        .map(|v| v.name)
+        .collect::<Vec<_>>()
+        .join(", ")
 }
 
 /// Set by the renderer while shaders are still being compiled.
@@ -149,6 +177,17 @@ pub struct ScreenshotPlugin;
 impl Plugin for ScreenshotPlugin {
     fn build(&self, app: &mut App) {
         let compiling = Compiling::default();
+        let wanted = app.world().resource::<Options>().screenshot.clone();
+        if let Some(side) = wanted.and_then(|w| LINEUP.iter().position(|v| v.name == w)) {
+            app.add_systems(
+                PostStartup,
+                (move || side == 1).pipe(
+                    |In(side): In<bool>, studio: Studio, world: Res<CollisionWorld>| {
+                        lineup::spawn(studio, world, side)
+                    },
+                ),
+            );
+        }
         app.insert_resource(compiling.clone())
             .init_resource::<Progress>()
             .add_systems(Update, (direct, aim).chain().after(PlayerSystems::Present));
@@ -168,6 +207,7 @@ fn selected(options: &Options) -> Vec<&'static View> {
     VIEWS
         .iter()
         .filter(|v| name == "all" || v.name == name)
+        .chain(LINEUP.iter().filter(|v| v.name == name))
         .collect()
 }
 
@@ -181,7 +221,7 @@ fn direct(
     def: Res<WorldDef>,
     mut progress: ResMut<Progress>,
     mut control: ResMut<Control>,
-    jussi: Single<(&mut Body, &mut Sitting), With<Jussi>>,
+    jussi: Single<(&mut Body, &mut Sitting, Option<&mut Motion>), With<Jussi>>,
     capturing: Query<(), With<Screenshot>>,
     mut exit: MessageWriter<AppExit>,
 ) {
@@ -192,7 +232,7 @@ fn direct(
         }
         return;
     };
-    let (mut body, mut sitting) = jussi.into_inner();
+    let (mut body, mut sitting, motion) = jussi.into_inner();
     if !progress.set_up {
         progress.set_up = true;
         progress.ready = 0.0;
@@ -202,6 +242,9 @@ fn direct(
         let y = world.terrain.height(Vec2::new(x, z));
         *body = Body::new(v(x, y, z), yaw.to_radians());
         sitting.0 = view.sit;
+        if let Some(mut motion) = motion {
+            *motion = Motion::default();
+        }
     }
     // The first view waits longer: shaders, light and reflections settle.
     let settle = if progress.index == 0 { 3.0 } else { 0.9 };
@@ -239,14 +282,15 @@ fn aim(
     world: Res<CollisionWorld>,
     def: Res<WorldDef>,
     jussi: Single<&Transform, (With<Jussi>, Without<OrbitCamera>)>,
-    mut camera: Single<&mut Transform, With<OrbitCamera>>,
+    camera: Single<(&mut Transform, &mut Projection), With<OrbitCamera>>,
 ) {
     let views = selected(&options);
     let Some(view) = views.get(progress.index) else {
         return;
     };
+    let (mut camera, mut projection) = camera.into_inner();
     let lift = |p: Vec3| p + Vec3::Y * world.terrain.height(p.xz());
-    **camera = match view.shot {
+    *camera = match view.shot {
         Shot::World(from, to) => {
             Transform::from_translation(lift(from)).looking_at(lift(to), Vec3::Y)
         }
@@ -265,6 +309,15 @@ fn aim(
             let b = ball_position(&def, &world, n);
             Transform::from_translation(b + v(0.32, 0.22, 0.48))
                 .looking_at(b + Vec3::Y * 0.03, Vec3::Y)
+        }
+        Shot::Lineup(height, distance) => {
+            // Far away with a long lens: level, and hardly any perspective.
+            if let Projection::Perspective(p) = &mut *projection {
+                p.fov = 14f32.to_radians();
+            }
+            let at = v(lineup::PLACE.x, 0.0, lineup::PLACE.y);
+            let at = lift(at) + Vec3::Y * (lineup::STAGE + height);
+            Transform::from_translation(at - Vec3::Z * distance).looking_at(at, Vec3::Y)
         }
     };
 }

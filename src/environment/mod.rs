@@ -9,7 +9,7 @@ pub mod terrain;
 
 use crate::{
     core::{
-        config::{TreeKind, WorldDef},
+        config::{Rectangle2, TreeKind, WorldDef},
         math::{Rng, fbm2},
     },
     debug::Options,
@@ -202,6 +202,23 @@ fn spawn_world(
         }
     }
 
+    // The lake mirrors the sky.
+    let (center, half) = def.lake;
+    commands.spawn((
+        Name::new("Lake"),
+        Mesh3d(meshes.add(Circle::new(1.0).mesh().resolution(64))),
+        MeshMaterial3d(standard.add(StandardMaterial {
+            base_color: Color::srgb(0.10, 0.19, 0.24),
+            perceptual_roughness: 0.12,
+            reflectance: 0.6,
+            ..default()
+        })),
+        Transform::from_xyz(center.0, terrain::WATER_LEVEL, center.1)
+            .with_rotation(Quat::from_rotation_x(-std::f32::consts::FRAC_PI_2))
+            .with_scale(Vec3::new(half.0 * 1.45, half.1 * 1.45, 1.0)),
+        NotShadowCaster,
+    ));
+
     let mut spawn = |mesh: MeshBuilder, material: AnyMaterial, t: Transform, name: &str| {
         if mesh.indices.is_empty() {
             return;
@@ -276,6 +293,7 @@ fn spawn_world(
     }
     let mut beds = MeshBuilder::default();
     plant_beds(&mut beds, &def, &terrain, &mut rng);
+    plant_drifts(&mut beds, &def, &terrain, &mut rng);
     spawn(
         beds,
         AnyMaterial::Foliage(leaves.clone()),
@@ -299,7 +317,7 @@ fn spawn_world(
         );
     }
     let mut shapes: HashMap<(TreeKind, u64), (Handle<Mesh>, Handle<Mesh>)> = HashMap::new();
-    for kind in [TreeKind::Birch, TreeKind::Pine] {
+    for kind in [TreeKind::Birch, TreeKind::Pine, TreeKind::Oak] {
         for v in 0..3 {
             let t = plants::tree(kind, Detail::Far, 900 + v);
             shapes.insert(
@@ -308,7 +326,7 @@ fn spawn_world(
             );
         }
     }
-    for (at, kind, size) in forest(&terrain, &mut rng) {
+    for (at, kind, size) in forest(&terrain, def.lake, &mut rng) {
         let (wood, crown) = &shapes[&(kind, rng.next_u64() % 3)];
         let tf = Transform::from_xyz(at.x, terrain.height(at) - 0.1, at.y)
             .with_rotation(Quat::from_rotation_y(rng.range(0.0, TAU)))
@@ -326,7 +344,7 @@ enum AnyMaterial {
 }
 
 /// Scandinavian forest: birches along the sunny edge, darker conifers behind.
-fn forest(terrain: &Terrain, rng: &mut Rng) -> Vec<(Vec2, TreeKind, f32)> {
+fn forest(terrain: &Terrain, lake: Rectangle2, rng: &mut Rng) -> Vec<(Vec2, TreeKind, f32)> {
     let mut out: Vec<(Vec2, TreeKind, f32)> = Vec::new();
     for _ in 0..5200 {
         let a = rng.range(0.0, TAU);
@@ -334,6 +352,10 @@ fn forest(terrain: &Terrain, rng: &mut Rng) -> Vec<(Vec2, TreeKind, f32)> {
         let far = terrain.outside(p);
         // Open glades let the view and the evening light through.
         let glade = fbm2(p * 0.028 + Vec2::splat(3.0), 2);
+        // Keep the view of the lake open.
+        if terrain.from_glade(p) < 9.0 + far * 0.10 || terrain.from_lake(p) < 1.12 {
+            continue;
+        }
         if far < 9.0 || glade > 0.60 || (far < 20.0 && glade > 0.47) {
             continue;
         }
@@ -341,18 +363,56 @@ fn forest(terrain: &Terrain, rng: &mut Rng) -> Vec<(Vec2, TreeKind, f32)> {
         if out.iter().any(|(q, ..)| q.distance_squared(p) < gap * gap) {
             continue;
         }
-        let birch = if far < 22.0 { 0.55 } else { 0.18 };
-        let kind = if rng.unit() < birch {
-            TreeKind::Birch
-        } else {
-            TreeKind::Pine
+        // Leafy and sunlit near the garden, more conifers deeper in.
+        let kind = match rng.unit() {
+            u if u < 0.30 => TreeKind::Birch,
+            u if u < if far < 30.0 { 0.92 } else { 0.62 } => TreeKind::Oak,
+            _ => TreeKind::Pine,
         };
         out.push((p, kind, rng.range(0.8, 1.45)));
         if out.len() >= 620 {
             break;
         }
     }
+    // The far shore.
+    let (center, half) = (Vec2::from(lake.0), Vec2::from(lake.1));
+    for _ in 0..900 {
+        let p = center + Vec2::from_angle(rng.range(0.0, TAU)) * half * rng.range(1.0, 1.7);
+        let shore = terrain.from_lake(p);
+        if !(1.14..1.55).contains(&shore) || p.length() < 125.0 || terrain.from_glade(p) < 20.0 {
+            continue;
+        }
+        let kind = if rng.unit() < 0.6 {
+            TreeKind::Oak
+        } else {
+            TreeKind::Pine
+        };
+        out.push((p, kind, rng.range(1.5, 2.6)));
+    }
     out
+}
+
+/// Wild flowers in the lawn: lupins in the middle, daisies and clover around.
+fn plant_drifts(m: &mut MeshBuilder, def: &WorldDef, terrain: &Terrain, rng: &mut Rng) {
+    use plants::Flower::*;
+    for d in &def.drifts {
+        for _ in 0..(d.radius * d.radius * 72.0) as u32 {
+            let r = rng.unit().sqrt();
+            let p = Vec2::from(d.at) + Vec2::from_angle(rng.range(0.0, TAU)) * r * d.radius;
+            if terrain.surface(p).grass() < 0.7 {
+                continue;
+            }
+            let kind = match rng.unit() {
+                u if u < 0.55 - r * 0.7 => Lupin,
+                u if u < 0.62 => Daisy,
+                u if u < 0.92 => Clover,
+                _ => Buttercup,
+            };
+            let scale = if kind == Lupin { 0.85 } else { 1.25 };
+            let at = Vec3::new(p.x, terrain.height(p), p.y);
+            plants::flower(m, rng, kind, at, scale);
+        }
+    }
 }
 
 fn plant_beds(m: &mut MeshBuilder, def: &WorldDef, terrain: &Terrain, rng: &mut Rng) {

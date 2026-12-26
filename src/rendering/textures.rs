@@ -79,26 +79,6 @@ pub fn grain() -> Image {
     })
 }
 
-/// Short hair: fine streaks along v, repeating without a seam.
-pub fn coat() -> Image {
-    const N: u32 = 256;
-    let wrap = |x: u32, y: u32| {
-        let (u, w) = (x as f32 / N as f32, y as f32 / N as f32);
-        let hair = |u: f32, w: f32| {
-            noise3(Vec3::new(u * 110.0, w * 13.0, 4.0)) * 0.6
-                + noise3(Vec3::new(u * 52.0, w * 7.0, 9.0)) * 0.4
-        };
-        // Cross-fade the borders so the pattern tiles.
-        let fade = |t: f32| smoothstep(0.85, 1.0, t);
-        let row = |w: f32| hair(u, w) * (1.0 - fade(u)) + hair(u - 1.0, w) * fade(u);
-        row(w) * (1.0 - fade(w)) + row(w - 1.0) * fade(w)
-    };
-    image(N, N, |x, y| {
-        let v = 0.90 + 0.12 * wrap(x, y);
-        [v, v, v, 1.0]
-    })
-}
-
 /// How close a direction is to the curved seam of a tennis ball (0 = on it).
 fn seam_distance(d: Vec3) -> f32 {
     // The seam is the curve where these two saddle shapes balance.

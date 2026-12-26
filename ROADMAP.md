@@ -1,13 +1,15 @@
 # Roadmap
 
 - [x] **0.1 First Playable Garden**
+- [x] **0.1.1 First art package** – Jussi after the drawings, golden light, lake,
+  flowers, size lineup, the family's 3D prototype as an option
 - [ ] **0.2 Beautiful Garden** – terrain, grass, wind, trees, light, sky (a good
   part exists already); ambient sound, settings menu, performance
-- [ ] **0.3 Bring Jussi to Life** – sculpted model from photos, rig, blending,
+- [ ] **0.3 Bring Jussi to Life** – finished model, rig, blending,
   expressions, carrying balls, bark, sniff, dig, zoomies
 - [ ] **0.4 Selma**
 - [ ] **0.5 HIM.**
-- [ ] **0.6 A Living World** – cats, squirrels, birds, rabbits, dogs, weather,
+- [ ] **0.6 A Living World** – Mjauritz, cats, squirrels, birds, rabbits, dogs, weather,
   day and night
 - [ ] **0.7 New Worlds** – dog park, forest, beach, world selection, progress,
   saves, golden balls

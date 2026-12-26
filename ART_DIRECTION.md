@@ -11,19 +11,43 @@ faces, mismatched styles.
 
 ## Scale and proportions
 
-1 unit = 1 metre. Jussi is about 0.6 m at the shoulder; his head is 13 % larger
+1 unit = 1 metre. Jussi is about 0.6 m at the shoulder; his head is 18 % larger
 than life for appeal. Tennis balls are larger than real ones so they read well.
+
+## The animals
+
+From the family's art package v1 (private, in `art/references/`). When drawings
+disagree, trust this order: lineup for size, turnarounds for shape and markings,
+expression and movement sheets for poses. Small differences between angles are
+drawing variation. Turnarounds show left and right as the viewer sees them.
+
+| | Jussi | Selma | Mjauritz |
+|---|---|---|---|
+| Animal | Adult male Boxer, athletic | Female Boxer, slimmer | Long-haired brown tabby cat |
+| Shoulder height | 1.00 | 0.93 | 0.43 |
+| Coat | Deep red-brown, darker back | Lighter golden fawn | Warm brown, dark bands |
+| Face | Black mask, silver-flecked heavy jowls, pale chin, leaf-shaped white blaze, amber-brown eyes | Clean dark mask, fine white forehead stripe, small pale chin, slight underbite with teeth covered, dark brown eyes | Tabby M, golden-green eyes, brick-pink nose, white chin |
+| Chest | White bib, larger lobe on the viewer's left, two fawn specks | Narrow, central white bib | Wavy pale ruff |
+| Ears | Dark brown, folded, hanging | Medium brown, folded | Tall with pale tufts |
+| Feet and tail | White toes; curled tail with white tip | The same | Banded legs; big plume, pale tip |
+| Extra | Black harness that can always come off | – | Long white whiskers |
+
+Heights exclude ears, fur and tail, are provisional, and are set in
+`assets/config/tuning.ron`. Selma's body and Mjauritz's rear markings are
+provisional too. Mjauritz's outline must stay readable from the game camera.
 
 ## World 1: Jussi's Garden
 
 | Element | Direction |
 |---|---|
-| Light | Sun at 16:30 in summer, warm white; shadows clear but never black |
+| Light | Low golden sun (17:30), long soft shadows, warm haze, glowing edges |
+| View | The path and the next ball are visible ahead of Jussi; lake beyond the fence |
+| Wild flowers | Drifts of purple and pink lupins, daisies and clover |
 | Lawn | Warm yellow-green, darker between the blades, taller at obstacles |
 | Meadow | Dry gold-green with poppies, lupins, bluebells, daisies |
-| House | Falu red boards, white trim, red tiles, green door, granite footing |
+| House | Falu red boards, white trim, red tiles, green door, granite footing; white climbing roses and geranium pots on the porch |
 | Tennis balls | The most vivid yellow-green on screen; nothing else uses it |
-| Forest | Blue-green spruce and light birch, fading into haze |
+| Forest | Mostly broadleaf trees and birch, some spruce, fading into haze |
 
 ## Materials
 
@@ -36,7 +60,4 @@ Cream panels, barn-red buttons, dark brown text, round corners, rounded type.
 
 ## Character pipeline
 
-Reference photos → concept → orthographic sheets → model → topology → UV →
-texture → rig → skin → animation → GLB → check in the game. Tools: Blender with
-Python scripts. The final Jussi and Selma deserve a properly sculpted model; say
-so when an artist or specialist tool would clearly do better.
+See [docs/CHARACTER_PIPELINE.md](docs/CHARACTER_PIPELINE.md).
