@@ -40,6 +40,6 @@ Updated 2026-12-26.
 
 ## Next
 
-1. Family: play it, and confirm the licence of the Tripo model.
+1. Family: play it, and decide whether the Tripo model may be public.
 2. Import the animation-ready Jussi when the family delivers it.
 3. Version 0.2: steady 60 fps on High, ambient sound, settings menu.

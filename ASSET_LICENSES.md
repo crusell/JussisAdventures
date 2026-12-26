@@ -8,7 +8,7 @@ except version 1 of the 3D model. There is no audio.
 | Models, textures, shaders | This project | Own work |
 | `models/jussi_prototype_v1.glb` | Made by the family in Blender | The family's own work |
 | `models/jussi_prototype_v2.glb` | Built by `tools/blender/jussi_v2.py` from the family's version 1 | The family's own work |
-| `models/tripo/*.glb` (not in the repository) | Family's drawings through Tripo H3.5 | **To be confirmed:** depends on the Tripo plan used |
+| `models/tripo/*.glb` (not in the repository) | Family's drawings through Tripo H3.5 | Made on a paid Tripo plan (confirmed by the family 2026-12-26). Tripo's [help page](https://www.tripo3d.ai/help/privacy-policy/how-to-use-tripo-models-commercially) says paid users may use, change, distribute and sell their models; seen through a search, the full terms were not read |
 | Interface font | Already installed on the player's computer; not distributed | – |
 
 Add a row before adding any outside asset. Code libraries: see `Cargo.lock`.
