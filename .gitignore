@@ -12,5 +12,6 @@ primer.md
 *.heic
 *.HEIC
 
-# The Tripo model: large, and the repository is public. Ask the family first.
-/assets/models/tripo/
+# Only the 50k Tripo model is published. Ask the family before adding others.
+/assets/models/tripo/*
+!/assets/models/tripo/jussi_tripo_50k.glb

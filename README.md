@@ -36,8 +36,7 @@ F4 free camera, F12 photo.
 
 `./scripts/macos/play.sh --compare` starts the normal game with the Tripo model.
 Keys: 1 animated, 2 Tripo 50k, 3 Tripo 25k, N fine relief, G paws levelled.
-The Tripo files are not in the repository; put them in `assets/models/tripo/` as
-`jussi_tripo_50k.glb` and `jussi_tripo_25k.glb`.
+The 25k file is not in the repository; without it, key 3 does nothing.
 
 ## Develop
 

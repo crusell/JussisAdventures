@@ -241,8 +241,8 @@ mod tests {
     use super::*;
 
     #[test]
-    fn our_own_models_are_in_the_game() {
-        for model in &MODELS[..PRIMARY] {
+    fn published_models_are_in_the_game() {
+        for model in &MODELS[..=PRIMARY] {
             assert!(model.installed(), "{} is missing", model.file);
         }
     }
