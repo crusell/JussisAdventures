@@ -1,0 +1,31 @@
+[package]
+name = "jussis-adventures"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97"
+description = "Jussi's Adventures - The Quest for the Golden Tennis Ball"
+publish = false
+
+[dependencies]
+# system_font_discovery: rounded system fonts until we bundle our own.
+bevy = { version = "0.20.1", features = ["system_font_discovery"] }
+ron = "0.12"
+serde = { version = "1", features = ["derive"] }
+
+# Fast to compile game code, fully optimised engine code.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+
+[lints.clippy]
+# Bevy systems are functions with many, long-typed parameters by design.
+too_many_arguments = "allow"
+type_complexity = "allow"

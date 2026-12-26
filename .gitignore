@@ -1,0 +1,13 @@
+/target
+.DS_Store
+primer.md
+
+# Automatic captures stay local; copy approved ones to docs/art.
+/screenshots/*
+
+# PRIVATE: family photographs and recordings must never be committed.
+/art/references/**
+!/art/references/**/
+!/art/references/README.md
+*.heic
+*.HEIC

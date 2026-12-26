@@ -1,0 +1,30 @@
+// How Jussi and the camera feel. Change numbers, restart the game, play.
+// Units: metres, seconds, degrees where noted.
+(
+    movement: (
+        run_speed: 3.8,
+        sprint_speed: 7.6,
+        acceleration: 22.0,
+        deceleration: 26.0,
+        air_control: 0.45,
+        turn_rate: 11.0,        // how eagerly he turns towards the stick
+        gravity: 19.0,
+        jump_speed: 6.3,        // about one metre high
+        coyote_time: 0.12,      // may still jump this long after leaving an edge
+        jump_buffer: 0.14,      // a jump pressed this early still counts
+        step_height: 0.30,
+        radius: 0.30,
+        height: 0.75,
+    ),
+    camera: (
+        distance: 2.9,
+        min_distance: 1.6,
+        max_distance: 7.0,
+        target_height: 0.72,
+        mouse_sensitivity: 0.0024,
+        stick_sensitivity: 2.8,
+        fov_degrees: 52.0,
+        sprint_fov_boost: 7.0,
+        auto_center: true,
+    ),
+)

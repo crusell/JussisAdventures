@@ -1,0 +1,99 @@
+// World 1: Jussi's Garden.
+// x grows to the east, z grows to the south. The house is in the north.
+// Everything is placed on the ground automatically. yaw is in degrees.
+(
+    seed: 12345,
+    half_size: (19.0, 16.0),
+    spawn: (0.6, 5.2),
+    spawn_yaw: 14.0,
+
+    // Ten tennis balls. `hint` is a note to us, not shown in the game.
+    balls: [
+        (at: (-0.8, 1.2),    hint: "The welcome ball, straight ahead"),
+        (at: (-7.6, -5.0),   hint: "Up on the wooden terrace"),
+        (at: (-5.2, -14.9),  hint: "In the narrow passage behind the house"),
+        (at: (11.0, 3.4),    hint: "In the sandpit"),
+        (at: (12.0, -12.6),  hint: "On top of the crates by the shed: jump!"),
+        (at: (16.9, -14.4),  hint: "Behind the shed"),
+        (at: (-13.8, 4.2),   hint: "Between the vegetable beds"),
+        (at: (-7.0, 10.6),   hint: "On top of the big granite rock"),
+        (at: (-17.0, 13.9),  hint: "In the corner behind the lilacs"),
+        (at: (15.6, 12.2),   hint: "In the birch grove"),
+    ],
+
+    // Areas levelled out so that buildings stand straight: centre, half size.
+    flat: [
+        ((-5.0, -9.0), (6.4, 5.8)),
+        ((14.0, -11.6), (3.4, 2.4)),
+        ((11.0, 3.0), (2.2, 2.2)),
+        ((-14.6, 3.6), (3.0, 2.6)),
+    ],
+    paths: [
+        (points: [(-4.6, -3.6), (-3.6, 0.0), (-1.8, 4.0), (-2.4, 9.0), (-1.6, 13.0), (-2.0, 17.5)], width: 1.25),
+        (points: [(-2.8, 1.4), (2.0, -1.2), (6.5, -4.6), (10.5, -8.4), (13.6, -9.6)], width: 0.85),
+    ],
+    // Flower beds: centre, half size.
+    beds: [
+        ((-9.95, -6.55), (0.75, 0.55)),
+        ((1.25, -10.4), (0.5, 2.7)),
+        ((-13.0, -15.0), (4.0, 0.6)),
+        ((6.0, 14.9), (4.6, 0.65)),
+        ((18.1, -2.5), (0.6, 4.2)),
+    ],
+
+    props: [
+        (kind: House,       at: (-5.0, -10.5)),
+        (kind: Shed,        at: (14.4, -12.0), yaw: 0.0),
+        (kind: Crates,      at: (11.4, -12.6)),
+        (kind: Sandpit,     at: (11.0, 3.0)),
+        (kind: VegBeds,     at: (-14.6, 3.6)),
+        (kind: Table,       at: (-3.0, -5.7), yaw: 0.0),
+        (kind: Bench,       at: (1.8, 11.6), yaw: 200.0),
+        (kind: Flagpole,    at: (4.6, -8.4)),
+        (kind: Birdhouse,   at: (8.4, -13.0), yaw: 20.0),
+        (kind: WaterBowl,   at: (0.1, -6.4)),
+        (kind: Hose,        at: (-11.2, -8.8)),
+        (kind: ToyBone,     at: (2.7, 2.4), yaw: 40.0),
+        (kind: ToyRope,     at: (-6.2, 4.2), yaw: -30.0),
+        (kind: Wheelbarrow, at: (-11.2, 1.0), yaw: 130.0),
+        (kind: Lamp,        at: (-3.5, 6.2)),
+        (kind: Lamp,        at: (-4.0, 13.2)),
+    ],
+
+    trees: [
+        (kind: Apple, at: (5.0, -1.9),   size: 1.0,  yaw: 0.0),
+        (kind: Apple, at: (9.4, -3.9),   size: 1.15, yaw: 80.0),
+        (kind: Apple, at: (6.2, 8.2),    size: 0.95, yaw: 200.0),
+        (kind: Apple, at: (-12.6, -2.6), size: 1.1,  yaw: 140.0),
+        (kind: Birch, at: (14.0, 10.6),  size: 1.0,  yaw: 0.0),
+        (kind: Birch, at: (16.9, 9.6),   size: 1.15, yaw: 70.0),
+        (kind: Birch, at: (13.9, 13.6),  size: 0.9,  yaw: 150.0),
+        (kind: Birch, at: (17.4, 13.8),  size: 1.2,  yaw: 250.0),
+        (kind: Birch, at: (-16.4, -11.6), size: 1.2, yaw: 30.0),
+        (kind: Pine,  at: (9.0, -14.6),  size: 0.9,  yaw: 10.0),
+        (kind: Birch, at: (-11.2, 13.4), size: 1.05, yaw: 300.0),
+    ],
+
+    bushes: [
+        (kind: Lilac, at: (-15.0, 12.8), size: 1.15),
+        (kind: Lilac, at: (-16.6, 11.2), size: 1.0),
+        (kind: Lilac, at: (-14.0, 14.7), size: 1.0),
+        (kind: Green, at: (-18.0, 7.6),  size: 0.9),
+        (kind: Green, at: (2.6, -13.6),  size: 0.8),
+        (kind: Green, at: (17.9, 5.0),   size: 1.0),
+        (kind: Rose,  at: (7.6, 11.6),   size: 0.75),
+        (kind: Green, at: (9.0, 13.2),   size: 0.9),
+        (kind: Lilac, at: (-17.6, -5.6), size: 1.1),
+        (kind: Rose,  at: (-17.6, -2.6), size: 0.8),
+    ],
+
+    rocks: [
+        (at: (-7.0, 10.6),  size: 1.25, height: 0.78),
+        (at: (-5.5, 9.7),   size: 0.62, height: 0.42),
+        (at: (-8.4, 11.9),  size: 0.5,  height: 0.38),
+        (at: (12.6, 8.2),   size: 0.55, height: 0.4),
+        (at: (17.6, 1.4),   size: 0.7,  height: 0.5),
+        (at: (3.7, -4.9),   size: 0.4,  height: 0.27),
+        (at: (-17.4, 2.0),  size: 0.6,  height: 0.45),
+    ],
+)
