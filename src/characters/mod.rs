@@ -18,8 +18,8 @@ impl Plugin for CharacterPlugin {
             .add_systems(
                 PostStartup,
                 (
-                    boxer::spawn_jussi.run_if(|o: Res<Options>| !o.prototype),
-                    prototype::spawn.run_if(|o: Res<Options>| o.prototype),
+                    boxer::spawn_jussi.run_if(|o: Res<Options>| o.prototype.is_none()),
+                    prototype::spawn,
                 )
                     .after(crate::player::PlayerSystems::Spawn),
             )

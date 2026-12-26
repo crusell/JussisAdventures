@@ -22,8 +22,8 @@ Rust 2024, Bevy 0.20.1, `ron` 0.12, `serde` 1. Exact versions: `Cargo.lock`.
 - **Rules without graphics.** Movement, collision and collecting are plain
   functions, so tests and the computer player use the same rules as people.
 - **Data over code.** Ball positions, props and movement feel live in RON files.
-- **The world is generated** from code and a seed. The only binary asset is the
-  family's optional 3D model of Jussi.
+- **The world is generated** from code and a seed. The only binary assets are the
+  optional 3D models of Jussi; `tools/blender` rebuilds version 2 in 15 seconds.
 - **Automated runs draw to an image,** so screenshots do not depend on the window
   being visible.
 

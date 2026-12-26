@@ -1,6 +1,6 @@
 [package]
 name = "jussis-adventures"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.97"
 description = "Jussi's Adventures - The Quest for the Golden Tennis Ball"
@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 # system_font_discovery: rounded system fonts until we bundle our own.
-bevy = { version = "0.20.1", features = ["system_font_discovery"] }
+bevy = { version = "0.20.1", features = ["jpeg", "system_font_discovery"] }
 ron = "0.12"
 serde = { version = "1", features = ["derive"] }
 

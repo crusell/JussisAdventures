@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 – 2026-12-26
+
+- Version 2 of the 3D Jussi, `--jussi-model prototype2`: one continuous surface,
+  stronger forelegs, a head measured on the drawings, a deeper red-brown coat with
+  painted hair, and eyes that can turn. Version 1 is now `prototype1`.
+
 ## 0.1.1 – 2026-12-26
 
 - The family's first 3D model of Jussi can be chosen with

@@ -21,8 +21,8 @@ pub struct Options {
     pub seed: Option<u64>,
     pub hour: f32,
     pub graphics: String,
-    /// Show the family's unanimated 3D model instead of the animated Jussi.
-    pub prototype: bool,
+    /// Show one of the unanimated 3D models instead of the animated Jussi.
+    pub prototype: Option<usize>,
     pub screenshot: Option<String>,
     pub out: PathBuf,
     pub autoplay: bool,
@@ -38,7 +38,7 @@ impl Default for Options {
             seed: None,
             hour: 17.5,
             graphics: "high".into(),
-            prototype: false,
+            prototype: None,
             screenshot: None,
             out: "screenshots".into(),
             autoplay: false,
@@ -55,7 +55,7 @@ Jussi's Adventures
   --world NAME         World to load (garden)
   --graphics PRESET    low, medium, high or ultra (high)
   --time-of-day HH:MM  Position of the sun, 05:00 to 21:00 (17:30)
-  --jussi-model NAME   animated, or the family's 3D prototype (animated)
+  --jussi-model NAME   animated, or the 3D models prototype1 and prototype2 (animated)
   --seed NUMBER        Change the random details of the world
 
 For developers:
@@ -95,9 +95,14 @@ impl Options {
                 }
                 "--jussi-model" => {
                     o.prototype = match value()?.as_str() {
-                        "animated" => false,
-                        "prototype" => true,
-                        _ => return Err("--jussi-model must be animated or prototype".into()),
+                        "animated" => None,
+                        "prototype" | "prototype1" => Some(0),
+                        "prototype2" => Some(1),
+                        _ => {
+                            return Err(
+                                "--jussi-model must be animated, prototype1 or prototype2".into()
+                            );
+                        }
                     }
                 }
                 "--screenshot" => {
@@ -190,10 +195,14 @@ mod tests {
         assert!(o.automated());
         assert!(!parse("").unwrap().automated());
         assert!(
-            !parse("").unwrap().prototype,
+            parse("").unwrap().prototype.is_none(),
             "the animated Jussi is the default"
         );
-        assert!(parse("--jussi-model prototype").unwrap().prototype);
+        assert_eq!(parse("--jussi-model prototype").unwrap().prototype, Some(0));
+        assert_eq!(
+            parse("--jussi-model prototype2").unwrap().prototype,
+            Some(1)
+        );
     }
 
     #[test]

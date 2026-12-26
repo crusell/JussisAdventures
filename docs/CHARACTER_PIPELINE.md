@@ -8,7 +8,8 @@ checked on 2026-12-26; prices and terms change, so check again before buying.
 | | Shape | Coat | Skeleton | Used in |
 |---|---|---|---|---|
 | Jussi, animated stand-in | Generated in code from the turnaround | Painted markings, shell fur | Yes, procedural | The game (default) |
-| Jussi, family prototype v1 | `assets/models/jussi_prototype_v1.glb` | Vertex colours | **Missing** | `--jussi-model prototype` |
+| Jussi, family prototype v1 | `assets/models/jussi_prototype_v1.glb` | Vertex colours | **Missing** | `--jussi-model prototype1` |
+| Jussi, version 2 | `assets/models/jussi_prototype_v2.glb`, one surface | Colour and relief textures | **Missing** | `--jussi-model prototype2` |
 | Selma | Generated stand-in | As above | Jussi's, not animated | `lineup` views only |
 | Mjauritz | Generated stand-in | Long shell fur | **Missing** | `lineup` views only |
 
@@ -86,3 +87,22 @@ ground, markings, camera clearance. For v2, most useful first:
 3. Deeper red-brown coat with a darker back; now it looks orange in evening sun.
 
 Until it has a skeleton it glides, and does not lean on slopes.
+
+## Version 2
+
+Built by `tools/blender/jussi_v2.py`; the working files are private, in
+`art/references/jussi-3d-v2/`. To rebuild, then copy the GLB to `assets/models`:
+
+```
+blender --background --factory-startup --python-exit-code 1 \
+    --python tools/blender/jussi_v2.py -- art/references/jussi-3d-v2
+```
+
+- One watertight body of 36,264 triangles (four-sided faces before export) plus
+  two eyeballs. Two 2048 px textures. Steps 2 and 3 above are done as a draft.
+- Trunk, hind legs and tail start from version 1; head, ears, forelegs and paws
+  are measured on the drawings.
+- Still simpler than the drawings: soft muscles, plain lips with no open mouth,
+  no eyelids that can close, no real fur, no harness. The edge loops follow the
+  shape but are not placed by hand around eyes and mouth.
+- For the family to judge: does the face feel like him?
