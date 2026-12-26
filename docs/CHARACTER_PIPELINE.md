@@ -10,6 +10,7 @@ checked on 2026-12-26; prices and terms change, so check again before buying.
 | Jussi, animated stand-in | Generated in code from the turnaround | Painted markings, shell fur | Yes, procedural | The game (default) |
 | Jussi, family prototype v1 | `assets/models/jussi_prototype_v1.glb` | Vertex colours | **Missing** | `--jussi-model prototype1` |
 | Jussi, version 2 | `assets/models/jussi_prototype_v2.glb`, one surface | Colour and relief textures | **Missing** | `--jussi-model prototype2` |
+| Jussi, Tripo H3.5 (50k, 25k) | One detailed surface, the closest to the drawings | Three 4K textures | **Missing**, prepared by the family | `--compare` |
 | Selma | Generated stand-in | As above | Jussi's, not animated | `lineup` views only |
 | Mjauritz | Generated stand-in | Long shell fur | **Missing** | `lineup` views only |
 
@@ -106,3 +107,32 @@ blender --background --factory-startup --python-exit-code 1 \
   no eyelids that can close, no real fur, no harness. The edge loops follow the
   shape but are not placed by hand around eyes and mouth.
 - For the family to judge: does the face feel like him?
+
+## Tripo model, tested 2026-12-26
+
+The family's Tripo H3.5 model is the main visual candidate; 50k is the primary.
+
+| Check | Result |
+|---|---|
+| Scale | Right at 1.0: 0.59 m from forepaws to shoulder, like the animated Jussi |
+| Direction | Nose +Z; turned half a circle in the game |
+| Ground | Forepaws float 18–19 mm. The game leans him 1.64° forward so that all four paws stand; the files are unchanged. Flat ground only |
+| Textures | All three load. The files have no tangents (Bevy makes them) and no smaller texture copies (the game makes them) |
+| Fine relief | Adds hair on neck and jowls. No broken seams seen in our eight views |
+| Light | Casts and receives shadows. Low sun turns the coat more orange than the drawings |
+| Camera | The normal game camera fits; the first ball is visible |
+
+Frame times at 1920×1080, two runs each, other programs running:
+
+| Model | High | Low |
+|---|---|---|
+| Animated | 22.9 / 24.4 ms (44 / 41 fps) | 10.3 / 11.2 ms (97 / 90 fps) |
+| Tripo 50k | 22.9 / 22.2 ms (44 / 45 fps) | 12.0 / 12.3 ms (83 / 81 fps) |
+| Tripo 25k | 23.8 / 21.6 ms (42 / 46 fps) | 11.6 / 12.1 ms (86 / 82 fps) |
+
+On High the garden decides the speed. On Low, 50k costs about 0.3 ms more than
+25k, so keep 50k. The textures are the bigger cost: about 256 MB of graphics
+memory (calculated). For the animated version: 2K textures, compressed.
+
+Wishes for the animation-ready file: all paws at 0, tangents included, four
+bones per vertex at most, 2K textures, mouth and eyelids that can move.

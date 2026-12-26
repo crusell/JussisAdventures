@@ -4,7 +4,10 @@ pub mod autopilot;
 mod overlay;
 mod screenshots;
 
-use crate::rendering::GraphicsSettings;
+use crate::{
+    characters::prototype::{self, MODELS},
+    rendering::GraphicsSettings,
+};
 use bevy::{
     prelude::*,
     render::{
@@ -23,6 +26,10 @@ pub struct Options {
     pub graphics: String,
     /// Show one of the unanimated 3D models instead of the animated Jussi.
     pub prototype: Option<usize>,
+    /// Change the model with keys while playing.
+    pub compare: bool,
+    pub normal_map: bool,
+    pub level_paws: bool,
     pub screenshot: Option<String>,
     pub out: PathBuf,
     pub autoplay: bool,
@@ -39,6 +46,9 @@ impl Default for Options {
             hour: 17.5,
             graphics: "high".into(),
             prototype: None,
+            compare: false,
+            normal_map: true,
+            level_paws: true,
             screenshot: None,
             out: "screenshots".into(),
             autoplay: false,
@@ -55,7 +65,8 @@ Jussi's Adventures
   --world NAME         World to load (garden)
   --graphics PRESET    low, medium, high or ultra (high)
   --time-of-day HH:MM  Position of the sun, 05:00 to 21:00 (17:30)
-  --jussi-model NAME   animated, or the 3D models prototype1 and prototype2 (animated)
+  --compare            Compare 3D models of Jussi while playing (keys 1 2 3 N G)
+  --jussi-model NAME   animated, prototype1, prototype2, tripo50k or tripo25k (animated)
   --seed NUMBER        Change the random details of the world
 
 For developers:
@@ -63,6 +74,8 @@ For developers:
   --out FOLDER         Where screenshots go (screenshots)
   --autoplay           Let the computer play to victory, restart, and quit
   --benchmark          Measure frame times during a run through the garden
+  --no-normal-map      Show 3D models without their fine relief
+  --raw-paws           Do not level the paws of 3D models
   --debug              Show the performance overlay (F3)
   --free-camera        Fly with I J K L U O (F4)";
 
@@ -96,20 +109,24 @@ impl Options {
                 "--jussi-model" => {
                     o.prototype = match value()?.as_str() {
                         "animated" => None,
-                        "prototype" | "prototype1" => Some(0),
-                        "prototype2" => Some(1),
-                        _ => {
-                            return Err(
-                                "--jussi-model must be animated, prototype1 or prototype2".into()
-                            );
-                        }
+                        "prototype" => Some(0),
+                        name => Some(prototype::find(name).ok_or_else(|| {
+                            let names = MODELS.map(|m| m.name).join(", ");
+                            format!("--jussi-model must be animated, {names}")
+                        })?),
                     }
                 }
+                "--compare" => {
+                    o.compare = true;
+                    o.prototype = o.prototype.or(Some(prototype::PRIMARY));
+                }
+                "--no-normal-map" => o.normal_map = false,
+                "--raw-paws" => o.level_paws = false,
                 "--screenshot" => {
                     let name = value()?;
                     if !screenshots::exists(&name) {
                         return Err(format!(
-                            "Unknown view '{name}'. Try: all, {}",
+                            "Unknown view '{name}'. Try: all, compare, {}",
                             screenshots::names()
                         ));
                     }
@@ -202,6 +219,12 @@ mod tests {
         assert_eq!(
             parse("--jussi-model prototype2").unwrap().prototype,
             Some(1)
+        );
+        let compare = parse("--compare").unwrap();
+        assert_eq!(
+            MODELS[compare.prototype.unwrap()].name,
+            "tripo50k",
+            "the comparison starts with the main candidate"
         );
     }
 

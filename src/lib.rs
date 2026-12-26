@@ -15,6 +15,7 @@ use crate::core::config::{self, Tuning, WorldDef};
 use bevy::{
     prelude::*,
     window::{PresentMode, WindowResolution},
+    winit::WinitSettings,
 };
 use debug::Options;
 use rendering::GraphicsSettings;
@@ -27,6 +28,14 @@ pub fn game(options: Options) -> Result<App, String> {
         world.seed = seed;
     }
     let graphics = GraphicsSettings::preset(&options.graphics).ok_or("Unknown graphics preset")?;
+    if let Some(model) = options.prototype.map(|i| &characters::prototype::MODELS[i])
+        && !model.installed()
+    {
+        return Err(format!(
+            "The model {} is not on this computer: assets/{} is missing",
+            model.name, model.file
+        ));
+    }
     // Screenshots and measurements always use the same number of pixels.
     let resolution = if options.screenshot.is_some() {
         WindowResolution::new(1600, 900).with_scale_factor_override(1.0)
@@ -57,6 +66,12 @@ pub fn game(options: Options) -> Result<App, String> {
                 ..default()
             }),
     )
+    // Bevy slows down windows in the background; that would spoil measurements.
+    .insert_resource(if options.automated() {
+        WinitSettings::continuous()
+    } else {
+        WinitSettings::game()
+    })
     .insert_resource(tuning)
     .insert_resource(world)
     .insert_resource(graphics)

@@ -146,14 +146,57 @@ const LINEUP: &[View] = &[
     },
 ];
 
+/// Close looks at a 3D model of Jussi: `--screenshot compare`.
+const COMPARE: &[View] = &[
+    view("compare_chase", Shot::Game(-0.20)),
+    view(
+        "compare_front",
+        Shot::Jussi(v(0.0, 0.62, -2.1), v(0.0, 0.42, 0.0)),
+    ),
+    view(
+        "compare_three_quarter",
+        Shot::Jussi(v(1.05, 0.72, -1.45), v(0.0, 0.42, -0.04)),
+    ),
+    view(
+        "compare_side_sun",
+        Shot::Jussi(v(-1.75, 0.55, 0.0), v(0.0, 0.40, 0.0)),
+    ),
+    view(
+        "compare_side_shade",
+        Shot::Jussi(v(1.75, 0.55, 0.0), v(0.0, 0.40, 0.0)),
+    ),
+    view(
+        "compare_back",
+        Shot::Jussi(v(-0.95, 0.80, 1.45), v(0.0, 0.42, 0.0)),
+    ),
+    view(
+        "compare_face",
+        Shot::Jussi(v(-0.32, 0.72, -1.12), v(0.0, 0.67, -0.36)),
+    ),
+    View {
+        // Hard, flat boards show whether the paws touch.
+        jussi: Some((-6.2, -4.9, 90.0)),
+        ..view(
+            "compare_paws",
+            Shot::Jussi(v(1.25, 0.16, -0.05), v(0.0, 0.14, 0.05)),
+        )
+    },
+];
+
 pub fn exists(name: &str) -> bool {
-    name == "all" || VIEWS.iter().chain(LINEUP).any(|v| v.name == name)
+    ["all", "compare"].contains(&name)
+        || VIEWS
+            .iter()
+            .chain(LINEUP)
+            .chain(COMPARE)
+            .any(|v| v.name == name)
 }
 
 pub fn names() -> String {
     VIEWS
         .iter()
         .chain(LINEUP)
+        .chain(COMPARE)
         .map(|v| v.name)
         .collect::<Vec<_>>()
         .join(", ")
@@ -208,6 +251,11 @@ fn selected(options: &Options) -> Vec<&'static View> {
         .iter()
         .filter(|v| name == "all" || v.name == name)
         .chain(LINEUP.iter().filter(|v| v.name == name))
+        .chain(
+            COMPARE
+                .iter()
+                .filter(|v| name == "compare" || v.name == name),
+        )
         .collect()
 }
 

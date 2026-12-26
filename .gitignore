@@ -11,3 +11,6 @@ primer.md
 !/art/references/README.md
 *.heic
 *.HEIC
+
+# Kept out until the family has confirmed the licence of the Tripo model.
+/assets/models/tripo/

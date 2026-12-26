@@ -38,7 +38,7 @@ Jussi; grass skips that because `discard` costs time.
 `sculpt.rs` melts simple shapes into one skin, paints it with a function and
 weights it to the bones. Fur is a second mesh of 5–16 enlarged copies of the skin
 (by preset); `fur.wesl` shows only the hairs tall enough to reach each copy. Low
-has no fur. `prototype.rs` loads the GLB instead of the generated dog; player,
+has no fur. `prototype.rs` loads a GLB instead of the generated dog and runs `--compare`; player,
 camera and colliders do not know the difference.
 
 ## Planned folders, created when needed

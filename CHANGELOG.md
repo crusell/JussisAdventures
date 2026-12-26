@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3 – 2026-12-26
+
+- `--compare`: play with the family's Tripo model of Jussi and change model with
+  keys. The animated Jussi is still the default.
+- Imported textures get smaller copies for the distance, so fur does not shimmer.
+- Measurements are no longer slowed down when the window is in the background.
+
 ## 0.1.2 – 2026-12-26
 
 - Version 2 of the 3D Jussi, `--jussi-model prototype2`: one continuous surface,

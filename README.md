@@ -3,7 +3,7 @@
 A father-and-son 3D game about Jussi, a Boxer who is completely obsessed with
 tennis balls. Built in Rust with Bevy.
 
-**Version 0.1.2 – First Playable Garden.** One garden, ten tennis balls.
+**Version 0.1.3 – First Playable Garden.** One garden, ten tennis balls.
 
 ![Jussi in his garden](docs/art/v0.1.1-gameplay.jpg)
 
@@ -31,6 +31,13 @@ minutes because everything is compiled; after that it takes seconds.
 Run into a tennis ball to collect it. To try the 3D models of Jussi (not
 animated yet), add `--jussi-model prototype1` or `prototype2` when you start. Developer keys: F3 information,
 F4 free camera, F12 photo.
+
+## Compare models of Jussi
+
+`./scripts/macos/play.sh --compare` starts the normal game with the Tripo model.
+Keys: 1 animated, 2 Tripo 50k, 3 Tripo 25k, N fine relief, G paws levelled.
+The Tripo files are not in the repository; put them in `assets/models/tripo/` as
+`jussi_tripo_50k.glb` and `jussi_tripo_25k.glb`.
 
 ## Develop
 

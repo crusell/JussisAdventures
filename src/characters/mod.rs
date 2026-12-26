@@ -7,7 +7,7 @@ pub mod lineup;
 pub mod prototype;
 pub mod sculpt;
 
-use crate::{debug::Options, rendering::fur::FurMaterial};
+use crate::rendering::fur::FurMaterial;
 use bevy::prelude::*;
 
 pub struct CharacterPlugin;
@@ -15,14 +15,7 @@ pub struct CharacterPlugin;
 impl Plugin for CharacterPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MaterialPlugin::<FurMaterial>::default())
-            .add_systems(
-                PostStartup,
-                (
-                    boxer::spawn_jussi.run_if(|o: Res<Options>| o.prototype.is_none()),
-                    prototype::spawn,
-                )
-                    .after(crate::player::PlayerSystems::Spawn),
-            )
+            .add_plugins(prototype::PrototypePlugin)
             .add_systems(
                 Update,
                 animation::animate.after(crate::player::PlayerSystems::Present),

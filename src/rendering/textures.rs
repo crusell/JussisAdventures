@@ -63,6 +63,71 @@ fn image(w: u32, h: u32, pixel: impl Fn(u32, u32) -> [f32; 4]) -> Image {
     img
 }
 
+/// Adds the mip chain that image files lack. Colours are averaged as light, not
+/// as stored numbers, so that fine fur keeps its brightness.
+pub fn add_mips(image: &mut Image) {
+    let color = match image.texture_descriptor.format {
+        TextureFormat::Rgba8UnormSrgb => true,
+        TextureFormat::Rgba8Unorm => false,
+        _ => return,
+    };
+    let (mut w, mut h) = (image.width() as usize, image.height() as usize);
+    let Some(data) = image.data.as_mut() else {
+        return;
+    };
+    if image.texture_descriptor.mip_level_count > 1 {
+        return;
+    }
+    const FINE: usize = 4095;
+    let decode: [f32; 256] = std::array::from_fn(|i| {
+        let v = i as f32 / 255.0;
+        if color { v.powf(2.2) } else { v }
+    });
+    let encode: Vec<u8> = (0..=FINE)
+        .map(|i| {
+            let v = i as f32 / FINE as f32;
+            ((if color { v.powf(1.0 / 2.2) } else { v }) * 255.0).round() as u8
+        })
+        .collect();
+    let (mut start, mut mips) = (0, 1);
+    while w > 1 && h > 1 {
+        let (nw, nh) = (w / 2, h / 2);
+        let mut next = Vec::with_capacity(nw * nh * 4);
+        for y in 0..nh {
+            let upper = &data[start + y * 2 * w * 4..][..w * 4];
+            let lower = &data[start + (y * 2 + 1) * w * 4..][..w * 4];
+            for (a, b) in upper
+                .as_chunks::<8>()
+                .0
+                .iter()
+                .zip(lower.as_chunks::<8>().0)
+            {
+                for k in 0..4 {
+                    let sum = [a[k], a[k + 4], b[k], b[k + 4]]
+                        .map(|v| decode[v as usize])
+                        .iter()
+                        .sum::<f32>();
+                    next.push(encode[(sum * 0.25 * FINE as f32 + 0.5) as usize]);
+                }
+            }
+        }
+        start = data.len();
+        data.extend(next);
+        (w, h) = (nw, nh);
+        mips += 1;
+    }
+    image.texture_descriptor.mip_level_count = mips;
+    image.sampler = ImageSampler::Descriptor(ImageSamplerDescriptor {
+        address_mode_u: ImageAddressMode::Repeat,
+        address_mode_v: ImageAddressMode::Repeat,
+        mag_filter: ImageFilterMode::Linear,
+        min_filter: ImageFilterMode::Linear,
+        mipmap_filter: ImageFilterMode::Linear,
+        anisotropy_clamp: 8,
+        ..default()
+    });
+}
+
 /// Soft, seamless light-and-dark variation that is multiplied over colours.
 pub fn grain() -> Image {
     const N: u32 = 256;
